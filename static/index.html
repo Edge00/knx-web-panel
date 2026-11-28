@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#131b26" />
+  <title>家庭</title>
+  <style>
+    :root {
+      /* iOS Home ambient wallpaper palette */
+      --bg-base: #111824;
+      --sidebar-bg: rgba(20, 26, 36, 0.72);
+      --header-bg: rgba(17, 24, 36, 0.72);
+      --tile-off-bg: rgba(44, 48, 58, 0.56);
+      --tile-off-hover: rgba(58, 63, 76, 0.68);
+      --tile-on-bg: rgba(255, 255, 255, 0.92);
+      --tile-on-hover: rgba(255, 255, 255, 0.98);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-border-strong: rgba(255, 255, 255, 0.18);
+
+      /* Text */
+      --text-primary: #ffffff;
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.38);
+      --text-on-light: #1c1c1e;
+      --text-on-light-sec: rgba(28, 28, 30, 0.58);
+
+      /* iOS Home Category Colors */
+      --c-light: #ff9f0a;
+      --c-ac: #0a84ff;
+      --c-ac-heat: #ff6b35;
+      --c-heat: #ff5e3a;
+      --c-air: #30d158;
+      --c-curtain: #5e5ce6;
+      --c-outlet: #34c759;
+      --c-danger: #ff453a;
+
+      /* Radii & Shadows */
+      --radius-tile: 20px;
+      --radius-sheet: 24px;
+      --radius-pill: 999px;
+      --shadow-tile: 0 4px 20px rgba(0, 0, 0, 0.18);
+      --shadow-tile-on: 0 8px 28px rgba(0, 0, 0, 0.24);
+      --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+      --sidebar-w: 256px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      background-color: #101722;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      color: var(--text-primary);
+      background: transparent;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overscroll-behavior-y: none;
+    }
+
+    /* Ambient iOS Home Wallpaper (fixed full-bleed layer, immune to scroll/overscroll seams) */
+    .ambient-bg {
+      position: fixed;
+      top: -60px;
+      left: 0;
+      right: 0;
+      bottom: -120px;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 15% 12%, rgba(56, 114, 148, 0.36) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 55% at 85% 22%, rgba(92, 76, 138, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 90% 65% at 50% 95%, rgba(36, 74, 96, 0.30) 0%, transparent 70%),
+        linear-gradient(160deg, #101722 0%, #16202e 48%, #121a26 100%);
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ==================== App Shell ==================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ==================== Desktop Sidebar ==================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 12px 16px;
+      z-index: 30;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 16px;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c-danger);
+      flex-shrink: 0;
+    }
+
+    .conn-dot.online {
+      background: var(--c-air);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 2px;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 14px 12px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.84);
+      transition: background 0.15s ease, color 0.15s ease;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-item-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-item-icon {
+      color: #fff;
+    }
+
+    .nav-item-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-item-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 159, 10, 0.22);
+      color: #ffd166;
+    }
+
+    .nav-item-count {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--glass-border);
+      padding-top: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==================== Main Content ==================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 0 28px calc(48px + var(--safe-bottom));
+    }
+
+    .main-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 0 -28px;
+      padding: calc(18px + var(--safe-top)) 28px 14px;
+      background: transparent;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .topbar.scrolled {
+      background: var(--header-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .topbar-row {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-conn-dot {
+      display: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pill-action-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .pill-action-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .pill-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Mobile Room Navigation Strip (Hidden on Desktop) */
+    .mobile-room-bar {
+      display: none;
+      margin: 4px -16px 14px;
+      padding: 2px 16px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 8px;
+    }
+
+    .mobile-room-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .room-pill {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .room-pill.active {
+      background: #ffffff;
+      color: var(--text-on-light);
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .room-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c-light);
+    }
+
+    /* ==================== Category Summary Pills (iOS Home Style) ==================== */
+    .summary-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0 18px;
+    }
+
+    .summary-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .summary-chip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px 9px 10px;
+      border-radius: 16px;
+      background: rgba(44, 48, 58, 0.56);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+
+    .summary-chip:hover {
+      background: rgba(60, 66, 80, 0.68);
+    }
+
+    .summary-chip:active {
+      transform: scale(0.97);
+    }
+
+    .summary-chip.active-filter {
+      border-color: rgba(255, 255, 255, 0.48);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .summary-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .summary-chip.has-active .summary-icon.cat-light {
+      background: var(--c-light);
+      color: #fff;
+    }
+    .summary-chip.has-active .summary-icon.cat-climate {
+      background: var(--c-ac);
+      color: #fff;
+    }
+    .summary-chip.has-active .summary-icon.cat-air {
+      background: var(--c-air);
+      color: #fff;
+    }
+    .summary-chip.has-active .summary-icon.cat-curtain {
+      background: var(--c-curtain);
+      color: #fff;
+    }
+
+    .summary-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .summary-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .summary-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* ==================== Room Sections ==================== */
+    .room-section {
+      margin-bottom: 28px;
+    }
+
+    .room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .room-title-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #fff;
+      padding: 2px 0;
+    }
+
+    .room-title-btn .chevron {
+      color: var(--text-tertiary);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .room-title-btn:hover .chevron {
+      color: #fff;
+      transform: translateX(2px);
+    }
+
+    .room-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .room-temp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .room-quick-off {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      transition: background 0.15s ease;
+    }
+
+    .room-quick-off:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* ==================== Device Tile Grid ==================== */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    /* iOS Home Tile */
+    .tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 76px;
+      padding: 13px 14px;
+      border-radius: var(--radius-tile);
+      background: var(--tile-off-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-tile);
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background 0.22s ease,
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease;
+    }
+
+    .tile:hover {
+      background: var(--tile-off-hover);
+    }
+
+    .tile:active {
+      transform: scale(0.96);
+    }
+
+    .tile.is-on {
+      background: var(--tile-on-bg);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow-tile-on);
+      color: var(--text-on-light);
+    }
+
+    .tile.is-on:hover {
+      background: var(--tile-on-hover);
+    }
+
+    /* Circular Icon Badge */
+    .tile-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.78);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .tile-icon.tappable:active {
+      transform: scale(0.88);
+    }
+
+    .tile.is-on.type-light .tile-icon {
+      background: var(--c-light);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(255, 159, 10, 0.4);
+    }
+    .tile.is-on.type-outlet .tile-icon {
+      background: var(--c-outlet);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(52, 199, 89, 0.38);
+    }
+    .tile.is-on.type-ac .tile-icon {
+      background: var(--c-ac);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(10, 132, 255, 0.38);
+    }
+    .tile.is-on.type-ac.mode-heat .tile-icon {
+      background: var(--c-ac-heat);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(255, 107, 53, 0.38);
+    }
+    .tile.is-on.type-floor_heat .tile-icon {
+      background: var(--c-heat);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(255, 94, 58, 0.4);
+    }
+    .tile.is-on.type-fresh_air .tile-icon {
+      background: var(--c-air);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(48, 209, 88, 0.38);
+    }
+    .tile.type-curtain .tile-icon {
+      background: rgba(94, 92, 230, 0.28);
+      color: #c7c6ff;
+    }
+    .tile.is-on.type-curtain .tile-icon {
+      background: var(--c-curtain);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(94, 92, 230, 0.4);
+    }
+
+    .tile-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tile-name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tile.is-on .tile-name {
+      color: var(--text-on-light);
+    }
+
+    .tile-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tile.is-on .tile-status {
+      color: var(--text-on-light-sec);
+    }
+
+    /* Subtle desktop-hover more button */
+    .tile-more {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.16);
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .tile.is-on .tile-more {
+      color: rgba(28, 28, 30, 0.55);
+      background: rgba(0, 0, 0, 0.07);
+    }
+
+    .tile:hover .tile-more,
+    .tile-more:focus-visible {
+      opacity: 1;
+    }
+
+    .tile-more:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .tile.is-on .tile-more:hover {
+      background: rgba(0, 0, 0, 0.14);
+      color: #000;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* ==================== Dropdown Menu ==================== */
+    .dropdown-wrap {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 196px;
+      background: rgba(34, 38, 48, 0.92);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: var(--shadow-sheet);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+      transform-origin: top right;
+      animation: popIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #fff;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown-item.danger {
+      color: var(--c-danger);
+    }
+
+    .dropdown-sep {
+      height: 1px;
+      background: var(--glass-border);
+      margin: 4px 6px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==================== Sheets / Modals (iOS Style) ==================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: rgba(30, 34, 44, 0.94);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      border-radius: var(--radius-sheet);
+      padding: 20px 22px 24px;
+      box-shadow: var(--shadow-sheet);
+      animation: sheetUp 0.22s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .sheet.sheet-wide {
+      max-width: 600px;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet-handle {
+      display: none;
+      width: 38px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: -6px auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sheet-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sheet-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .sheet-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sheet-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .sheet-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* ==================== Control Sheet Widgets ==================== */
+    .ctrl-block {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ctrl-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .ctrl-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      width: 52px;
+      height: 31px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.42);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: transform 0.22s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .ios-switch.on {
+      background: var(--c-air);
+    }
+    .ios-switch.on.accent-ac { background: var(--c-ac); }
+    .ios-switch.on.accent-heat { background: var(--c-heat); }
+    .ios-switch.on.accent-light { background: var(--c-light); }
+
+    .ios-switch.on::after {
+      transform: translateX(21px);
+    }
+
+    /* Temperature Dial / Stepper */
+    .temp-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 6px;
+    }
+
+    .temp-room-badge {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .temp-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+    }
+
+    .temp-step-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .temp-step-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .temp-step-btn:active {
+      transform: scale(0.92);
+    }
+
+    .temp-readout {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      min-width: 112px;
+      text-align: center;
+    }
+
+    .temp-readout sup {
+      font-size: 22px;
+      font-weight: 500;
+      vertical-align: super;
+      margin-left: 2px;
+    }
+
+    .temp-slider-wrap {
+      width: 100%;
+      margin-top: 18px;
+      padding: 0 4px;
+    }
+
+    .ios-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    .ios-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .temp-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+    }
+
+    /* Segmented Pills */
+    .seg-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .seg-group.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-group.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover {
+      color: #fff;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-on-light);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .seg-btn.curtain-action {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seg-btn.curtain-action:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .seg-btn.curtain-action:active {
+      transform: scale(0.95);
+    }
+
+    /* ==================== Form Controls (Edit / Add) ==================== */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--glass-border-strong);
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input[type="text"]:focus,
+    .field select:focus {
+      border-color: var(--c-ac);
+    }
+
+    .advanced-box {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .advanced-box > summary {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .advanced-box > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-box[open] > summary {
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .sheet-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-ios {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      transition: background 0.15s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ios:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-ios:active { transform: scale(0.97); }
+    .btn-ios.primary { background: var(--c-ac); color: #fff; }
+    .btn-ios.primary:hover { background: #1e90ff; }
+    .btn-ios.danger { background: rgba(255, 69, 58, 0.18); color: #ff6961; }
+    .btn-ios.danger:hover { background: rgba(255, 69, 58, 0.28); }
+
+    /* ==================== Debug Modal ==================== */
+    .event-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--glass-border);
+    }
+
+    .event-ga { color: #5ac8fa; font-weight: 600; }
+    .event-v1 { color: #ffd166; font-weight: 600; }
+    .event-v0 { color: var(--text-secondary); }
+
+    .mini-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .mini-pill:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .sensor-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sensor-chip {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .sensor-chip strong {
+      color: #fff;
+      margin-left: 6px;
+    }
+
+    /* ==================== Toast ==================== */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -14px);
+      background: rgba(34, 38, 48, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border-strong);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ==================== Mobile Responsive (< 900px) ==================== */
+    @media (max-width: 899px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 0 16px calc(36px + var(--safe-bottom));
+      }
+
+      .topbar {
+        margin: 0 -16px;
+        padding: calc(14px + var(--safe-top)) 16px 10px;
+      }
+
+      .page-title {
+        font-size: 26px;
+      }
+
+      .mobile-conn-dot {
+        display: inline-block;
+      }
+
+      .desktop-only {
+        display: none !important;
+      }
+
+      .mobile-room-bar {
+        display: flex;
+      }
+
+      .tile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .tile {
+        padding: 12px;
+        min-height: 74px;
+        gap: 10px;
+        border-radius: 18px;
+      }
+
+      .tile-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      .tile-more {
+        display: none;
+      }
+
+      /* Mobile bottom sheet */
+      .sheet-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .sheet {
+        max-width: 100%;
+        border-radius: 26px 26px 0 0;
+        padding: 16px 20px calc(24px + var(--safe-bottom));
+        animation: bottomSheetUp 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+      }
+
+      .sheet-handle {
+        display: block;
+      }
+
+      @keyframes bottomSheetUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.71 2.29a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 1.42 1.42L4 12.41V20a2 2 0 0 0 2 2h4a1 1 0 0 0 1-1v-5h2v5a1 1 0 0 0 1 1h4a2 2 0 0 0 2-2v-7.59l.29.3a1 1 0 0 0 1.42-1.42l-9-9z"/></svg>
+          <span>家庭</span>
+        </div>
+        <div class="conn-badge" id="desktopConnBadge" title="KNX 网关连接状态">
+          <span class="conn-dot" id="connDotDesktop"></span>
+          <span id="connTextDesktop">连接中</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" onclick="openAddModal()">
+          <span class="nav-item-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span class="nav-item-label">添加设备</span>
+        </button>
+        <button class="nav-item" onclick="refreshStates()">
+          <span class="nav-item-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </span>
+          <span class="nav-item-label">同步状态</span>
+        </button>
+        <button class="nav-item" onclick="openDebugModal()">
+          <span class="nav-item-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </span>
+          <span class="nav-item-label">总线调试</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar" id="topbar">
+        <div class="topbar-row">
+          <div class="topbar-left">
+            <h1 class="page-title" id="pageTitle">我的家</h1>
+            <span class="conn-dot mobile-conn-dot" id="connDotMobile" title="网关状态"></span>
+          </div>
+          <div class="topbar-actions">
+            <button class="pill-action-btn desktop-only" id="headerAllOffBtn" onclick="allLightsOff()" style="display:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+              <span>全部关灯</span>
+            </button>
+            <button class="icon-circle-btn" onclick="openAddModal()" title="添加设备" aria-label="添加设备">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div class="dropdown-wrap">
+              <button class="icon-circle-btn" id="moreMenuBtn" onclick="toggleMoreMenu(event)" title="更多" aria-label="更多">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+              </button>
+              <div class="dropdown-menu" id="moreMenu">
+                <button class="dropdown-item" onclick="closeMoreMenu(); refreshStates();">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  <span>同步全部状态</span>
+                </button>
+                <button class="dropdown-item" onclick="closeMoreMenu(); allLightsOff();">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                  <span>关闭全部灯光</span>
+                </button>
+                <div class="dropdown-sep"></div>
+                <button class="dropdown-item" onclick="closeMoreMenu(); openDebugModal();">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                  <span>高级调试（总线日志）</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-inner">
+        <!-- Mobile Room Selector -->
+        <div class="mobile-room-bar" id="mobileRoomBar"></div>
+
+        <!-- Category Summary Bar -->
+        <div class="summary-bar" id="summaryBar"></div>
+
+        <!-- Room Sections Container -->
+        <div id="roomsContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Device Control Sheet (AC / Floor Heat / Curtain / Quick Detail) -->
+  <div class="sheet-backdrop" id="controlBackdrop" onclick="onBackdropClick(event, closeControlSheet)">
+    <div class="sheet" id="controlSheet"></div>
+  </div>
+
+  <!-- Device Settings / Edit / Add Sheet -->
+  <div class="sheet-backdrop" id="editBackdrop" onclick="onBackdropClick(event, closeEditModal)">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title" id="modalTitle">设备设置</div>
+          <div class="sheet-subtitle" id="modalSubtitle">修改名称与所属房间</div>
+        </div>
+        <button class="sheet-icon-btn" onclick="closeEditModal()" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="editId" />
+
+      <div class="field">
+        <label>设备名称</label>
+        <input type="text" id="editName" placeholder="例如：客厅主灯、主卧空调" />
+      </div>
+
+      <div class="field">
+        <label>所属房间</label>
+        <input type="text" id="editRoom" list="roomSuggestions" placeholder="例如：客厅、主卧、餐厅" />
+        <datalist id="roomSuggestions"></datalist>
+      </div>
+
+      <div id="locateBtnWrap" style="margin-bottom:14px;display:none;">
+        <button class="btn-ios" style="width:100%;" onclick="pulseEditingDevice()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2v2M4.93 4.93l1.41 1.41M20 12h2M2 12h2M17.66 6.34l1.41-1.41"/><path d="M9 14.5C7.5 13.5 6.5 11.9 6.5 10a5.5 5.5 0 1 1 11 0c0 1.9-1 3.5-2.5 4.5-.5.4-.8 1-.9 1.5H9.9c-.1-.5-.4-1.1-.9-1.5z"/></svg>
+          <span>闪烁 3 秒定位灯具</span>
+        </button>
+      </div>
+
+      <details class="advanced-box" id="advancedGaBox">
+        <summary>
+          <span>高级设置（KNX 组地址）</span>
+          <span>▾</span>
+        </summary>
+        <div class="field">
+          <label>控制地址</label>
+          <input type="text" id="editCtrl" placeholder="例如 0/0/1" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>状态反馈地址（可选）</label>
+          <input type="text" id="editStatus" placeholder="例如 0/1/1" />
+        </div>
+      </details>
+
+      <div class="sheet-btn-row">
+        <button class="btn-ios danger" id="deleteBtn" onclick="deleteCurrentDevice()" style="display:none;flex:0.65;">删除</button>
+        <button class="btn-ios" onclick="closeEditModal()">取消</button>
+        <button class="btn-ios primary" onclick="saveModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug / Bus Monitor Sheet -->
+  <div class="sheet-backdrop" id="debugBackdrop" onclick="onBackdropClick(event, closeDebugModal)">
+    <div class="sheet sheet-wide">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title">总线调试</div>
+          <div class="sheet-subtitle" id="debugGatewayInfo">实时监听 KNX 总线报文</div>
+        </div>
+        <button class="sheet-icon-btn" onclick="closeDebugModal()" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <label style="font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="onlyUnknownLogs" checked onchange="renderEvents()" />
+          <span>仅显示未录入设备</span>
+        </label>
+        <div style="display:flex;gap:8px;">
+          <button class="mini-pill" onclick="copyEvents()">复制日志</button>
+          <button class="mini-pill" onclick="clearEvents()">清空</button>
+        </div>
+      </div>
+
+      <div class="event-list" id="eventList">
+        <div style="color:var(--text-secondary);padding:16px 0;text-align:center;">等待总线活动...</div>
+      </div>
+
+      <div id="sensorPanel" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--glass-border);">
+        <div style="font-size:13px;font-weight:600;color:var(--text-secondary);">传感器上报</div>
+        <div class="sensor-chips" id="sensorChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==================== State ==================== */
+    let appState = {
+      connected: false,
+      gateway: {},
+      devices: [],
+      states: {},
+      values: {},
+      sensors: {},
+      recent_events: [],
+    };
+
+    let selectedRoom = "all";        // "all" or room name
+    let selectedCategory = null;     // null | "light" | "climate" | "curtain" | "air"
+    let activeControlDeviceId = null;
+    let lastRoomsStructureKey = "";
+
+    const ROOM_ORDER = ["客厅", "主卧", "次卧", "书房", "阳台", "卫生间", "玄关", "全屋", "餐厅", "厨房"];
+
+    const AC_MODES = [
+      { v: 3, label: "制冷" },
+      { v: 1, label: "制热" },
+      { v: 9, label: "送风" },
+      { v: 0, label: "自动" },
+    ];
+
+    const AC_FANS = [
+      { v: 0, label: "自动" },
+      { v: 1, label: "低风" },
+      { v: 3, label: "中风" },
+      { v: 5, label: "高风" },
+    ];
+
+    /* ==================== Icons (SF Symbols style) ==================== */
+    function getDeviceType(dev) {
+      if (dev.type === "ac" || dev.type === "floor_heat" || dev.type === "fresh_air" || dev.type === "curtain" || dev.type === "outlet") {
+        return dev.type;
+      }
+      if (dev.id === "light_9" || (dev.name && dev.name.includes("强电"))) {
+        return "outlet";
+      }
+      return "light";
+    }
+
+    function getDeviceIconSvg(type, isOn) {
+      switch (type) {
+        case "ac":
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`;
+        case "floor_heat":
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${isOn ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 3.5-2.5 5.5-2.5 9a4.5 4.5 0 0 0 9 0c0-2.5-1.5-4.5-2.5-6-.5 2-1.5 2.5-2 2.5 1-2.5 0-4.5-2-5.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 18"/></svg>`;
+        case "fresh_air":
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.59 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/></svg>`;
+        case "curtain":
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="8" x2="21" y2="8"/><line x1="12" y1="8" x2="12" y2="20"/><path d="M7.5 8v12M16.5 8v12"/></svg>`;
+        case "outlet":
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${isOn ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+        default: // light
+          return isOn
+            ? `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 2v1.5M4.22 4.22l1.06 1.06M2 12h1.5M20.5 12H22M18.72 5.28l1.06-1.06"/><path d="M9 14.5C7.5 13.5 6.5 11.9 6.5 10a5.5 5.5 0 1 1 11 0c0 1.9-1 3.5-2.5 4.5-.5.4-.8 1-.9 1.5H9.9c-.1-.5-.4-1.1-.9-1.5z"/></svg>`
+            : `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M9 14.5C7.5 13.5 6.5 11.9 6.5 10a5.5 5.5 0 1 1 11 0c0 1.9-1 3.5-2.5 4.5-.5.4-.8 1-.9 1.5H9.9c-.1-.5-.4-1.1-.9-1.5z"/></svg>`;
+      }
+    }
+
+    function getRoomIconSvg(room) {
+      if (room.includes("客厅")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 11h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/><path d="M6 18v2M18 18v2"/></svg>`;
+      if (room.includes("卧")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 14h20"/><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>`;
+      if (room.includes("餐")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>`;
+      if (room.includes("厨")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="8" cy="7" r="1"/><circle cx="12" cy="7" r="1"/></svg>`;
+      if (room.includes("书房")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+      if (room.includes("全屋")) return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>`;
+    }
+
+    /* ==================== Helpers ==================== */
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[c]);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function getGaVal(statusGa, ctrlGa, fallback) {
+      const vals = appState.values || {};
+      if (statusGa && vals[statusGa] !== undefined) return vals[statusGa];
+      if (ctrlGa && vals[ctrlGa] !== undefined) return vals[ctrlGa];
+      return fallback;
+    }
+
+    function getDeviceOn(dev) {
+      if (dev.status_ga && appState.states[dev.status_ga] !== undefined) {
+        return appState.states[dev.status_ga] === 1;
+      }
+      if (appState.states[dev.ctrl_ga] !== undefined) {
+        return appState.states[dev.ctrl_ga] === 1;
+      }
+      return false;
+    }
+
+    function getCurtainPct(ctrlGa) {
+      const parts = (ctrlGa || "").split("/");
+      if (parts.length !== 3) return null;
+      const posFbGa = `0/6/${Number(parts[2]) + 1}`;
+      const rawPos = getGaVal(posFbGa, "", null);
+      return rawPos !== null ? Math.round(Number(rawPos) * 100 / 255) : null;
+    }
+
+    function isCurtainOpen(dev) {
+      const p1 = getCurtainPct(dev.ctrl_ga);
+      const p2 = dev.sheer_ctrl_ga ? getCurtainPct(dev.sheer_ctrl_ga) : null;
+      if (p1 !== null && p1 > 5) return true;
+      if (p2 !== null && p2 > 5) return true;
+      return false;
+    }
+
+    function isDeviceActive(dev) {
+      const type = getDeviceType(dev);
+      if (type === "curtain") return isCurtainOpen(dev);
+      return getDeviceOn(dev);
+    }
+
+    function getDeviceCategory(dev) {
+      const type = getDeviceType(dev);
+      if (type === "light") return "light";
+      if (type === "ac" || type === "floor_heat") return "climate";
+      if (type === "curtain") return "curtain";
+      if (type === "fresh_air") return "air";
+      return "other";
+    }
+
+    function getOrderedRooms() {
+      const roomSet = new Set();
+      for (const d of appState.devices || []) {
+        roomSet.add(d.room || "其他");
+      }
+      return [...roomSet].sort((a, b) => {
+        const ia = ROOM_ORDER.indexOf(a);
+        const ib = ROOM_ORDER.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b, "zh-CN");
+      });
+    }
+
+    function getRoomTemp(roomDevices) {
+      for (const d of roomDevices) {
+        if (d.room_temp_ga) {
+          const val = getGaVal(d.room_temp_ga, d.room_temp_ga, null);
+          if (val !== null && val !== undefined) return val;
+        }
+      }
+      return null;
+    }
+
+    function getDisplayName(dev, roomName) {
+      // Keep clean name; if inside its own room section, strip redundant room prefix for cleaner iOS Home look
+      const name = dev.name || "未命名";
+      if (roomName && roomName !== "全屋" && name.startsWith(roomName) && name.length > roomName.length + 1) {
+        return name.slice(roomName.length);
+      }
+      return name;
+    }
+
+    function getDeviceStatusText(dev) {
+      const type = getDeviceType(dev);
+      const isOn = getDeviceOn(dev);
+
+      if (type === "light") {
+        return isOn ? "已开启" : "关闭";
+      }
+      if (type === "outlet") {
+        return isOn ? "已通电" : "关闭";
+      }
+      if (type === "fresh_air") {
+        return isOn ? "运行中" : "关闭";
+      }
+      if (type === "ac") {
+        const temp = getGaVal(dev.temp_status_ga, dev.temp_ga, 24);
+        const modeVal = getGaVal(dev.mode_status_ga, dev.mode_ga, null);
+        const modeObj = AC_MODES.find(m => m.v === modeVal);
+        if (!isOn) return "关闭";
+        return modeObj ? `${modeObj.label} · ${temp}°` : `设定 ${temp}°`;
+      }
+      if (type === "floor_heat") {
+        const temp = getGaVal(dev.temp_status_ga, dev.temp_ga, 22);
+        const roomTemp = dev.room_temp_ga ? getGaVal(dev.room_temp_ga, dev.room_temp_ga, null) : null;
+        if (!isOn) {
+          return roomTemp !== null ? `关闭 · 室温 ${roomTemp}°` : "关闭";
+        }
+        return roomTemp !== null ? `制热 ${temp}° · 室温 ${roomTemp}°` : `制热 · ${temp}°`;
+      }
+      if (type === "curtain") {
+        const p1 = getCurtainPct(dev.ctrl_ga);
+        const p2 = dev.sheer_ctrl_ga ? getCurtainPct(dev.sheer_ctrl_ga) : null;
+        if (p1 !== null && p2 !== null) return `布帘 ${p1}% · 窗纱 ${p2}%`;
+        if (p1 !== null) return p1 > 5 ? `已打开 ${p1}%` : "已关闭";
+        return dev.sheer_ctrl_ga ? "布帘 · 窗纱" : "点击控制";
+      }
+      return isOn ? "开启" : "关闭";
+    }
+
+    /* ==================== Rendering ==================== */
+    function isDeviceRelevantGa(ga) {
+      if (!ga) return false;
+      for (const d of appState.devices || []) {
+        if (
+          d.ctrl_ga === ga || d.status_ga === ga ||
+          d.mode_ga === ga || d.mode_status_ga === ga ||
+          d.fan_ga === ga || d.fan_status_ga === ga ||
+          d.temp_ga === ga || d.temp_status_ga === ga ||
+          d.room_temp_ga === ga ||
+          d.sheer_ctrl_ga === ga || d.sheer_status_ga === ga ||
+          d.pos_ga === ga || d.pos_status_ga === ga
+        ) return true;
+        if (d.type === "curtain") {
+          for (const cg of [d.ctrl_ga, d.sheer_ctrl_ga]) {
+            if (!cg) continue;
+            const p = cg.split("/");
+            if (p.length === 3 && ga === `0/6/${Number(p[2]) + 1}`) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getRoomsStructureKey() {
+      const devSig = (appState.devices || [])
+        .map(d => `${d.id}:${d.name}:${d.room}:${d.type || ""}`)
+        .join("|");
+      return `${selectedRoom}::${selectedCategory || ""}::${devSig}`;
+    }
+
+    function renderAll(forceRebuild = false) {
+      renderConnection();
+      renderNavigation();
+      renderSummary();
+      const key = getRoomsStructureKey();
+      if (forceRebuild || key !== lastRoomsStructureKey) {
+        lastRoomsStructureKey = key;
+        renderRooms();
+      } else {
+        patchRoomsInPlace();
+      }
+      if (activeControlDeviceId) {
+        renderControlSheet(activeControlDeviceId);
+      }
+      updateRoomSuggestions();
+    }
+
+    function patchRoomsInPlace() {
+      // Patch every tile in-place without destroying DOM nodes (prevents flicker & keeps transitions smooth)
+      for (const dev of appState.devices || []) {
+        const tile = document.querySelector(`.tile[data-id="${CSS.escape(dev.id)}"]`);
+        if (!tile) continue;
+        const type = getDeviceType(dev);
+        const isOn = isDeviceActive(dev);
+        const wasOn = tile.dataset.on === "1";
+
+        tile.classList.toggle("is-on", isOn);
+        if (type === "ac") {
+          const modeVal = getGaVal(dev.mode_status_ga, dev.mode_ga, null);
+          tile.classList.toggle("mode-heat", isOn && modeVal === 1);
+        }
+
+        if (wasOn !== isOn) {
+          tile.dataset.on = isOn ? "1" : "0";
+          const iconEl = tile.querySelector(".tile-icon");
+          if (iconEl) iconEl.innerHTML = getDeviceIconSvg(type, isOn);
+        }
+
+        const statusEl = tile.querySelector(".tile-status");
+        const nextStatus = getDeviceStatusText(dev);
+        if (statusEl && statusEl.textContent !== nextStatus) {
+          statusEl.textContent = nextStatus;
+        }
+      }
+
+      // Patch room headers (temperature pill & room lights-off button)
+      document.querySelectorAll(".room-section[data-room]").forEach(sec => {
+        const room = sec.dataset.room;
+        const metaEl = sec.querySelector(".room-meta");
+        if (!metaEl) return;
+        const roomDevs = appState.devices.filter(d => (d.room || "其他") === room);
+        const roomTemp = getRoomTemp(roomDevs);
+        const roomLightsOn = roomDevs.filter(d => getDeviceType(d) === "light" && getDeviceOn(d)).length;
+        const nextMetaHtml =
+          (roomTemp !== null ? `<span class="room-temp-pill">${roomTemp}°C</span>` : "") +
+          (roomLightsOn > 0 ? `<button class="room-quick-off" onclick="roomLightsOff('${escapeHtml(room)}')">关灯 (${roomLightsOn})</button>` : "");
+        if (metaEl.innerHTML !== nextMetaHtml) {
+          metaEl.innerHTML = nextMetaHtml;
+        }
+      });
+    }
+
+    function renderConnection() {
+      const dotD = document.getElementById("connDotDesktop");
+      const textD = document.getElementById("connTextDesktop");
+      const dotM = document.getElementById("connDotMobile");
+      const dbgInfo = document.getElementById("debugGatewayInfo");
+      const gw = appState.gateway || {};
+
+      if (appState.connected) {
+        dotD.classList.add("online");
+        dotM.classList.add("online");
+        textD.textContent = "已连接";
+        if (dbgInfo) dbgInfo.textContent = `网关已连接（${gw.host || "192.168.0.123"}:${gw.port || 6720}）`;
+      } else {
+        dotD.classList.remove("online");
+        dotM.classList.remove("online");
+        textD.textContent = "重连中";
+        if (dbgInfo) dbgInfo.textContent = `网关未连接，正在自动重连...`;
+      }
+    }
+
+    function renderNavigation() {
+      const rooms = getOrderedRooms();
+      const allActiveCount = (appState.devices || []).filter(isDeviceActive).length;
+
+      // Update Page Title
+      const titleEl = document.getElementById("pageTitle");
+      titleEl.textContent = selectedRoom === "all" ? "我的家" : selectedRoom;
+
+      // Show "全部关灯" button on desktop header when any light is on
+      const anyLightOn = (appState.devices || []).some(d => getDeviceType(d) === "light" && getDeviceOn(d));
+      const allOffBtn = document.getElementById("headerAllOffBtn");
+      if (allOffBtn) allOffBtn.style.display = anyLightOn ? "inline-flex" : "none";
+
+      // Desktop Sidebar Nav
+      const sidebarNav = document.getElementById("sidebarNav");
+      let navHtml = `
+        <button class="nav-item ${selectedRoom === "all" ? "active" : ""}" onclick="selectRoom('all')">
+          <span class="nav-item-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span class="nav-item-label">家庭概览</span>
+          ${allActiveCount > 0 ? `<span class="nav-item-badge">${allActiveCount}</span>` : ""}
+        </button>
+        <div class="sidebar-section-label">房间</div>
+      `;
+
+      for (const room of rooms) {
+        const roomDevs = appState.devices.filter(d => (d.room || "其他") === room);
+        const onCount = roomDevs.filter(isDeviceActive).length;
+        navHtml += `
+          <button class="nav-item ${selectedRoom === room ? "active" : ""}" onclick="selectRoom('${escapeHtml(room)}')">
+            <span class="nav-item-icon">${getRoomIconSvg(room)}</span>
+            <span class="nav-item-label">${escapeHtml(room)}</span>
+            ${onCount > 0
+              ? `<span class="nav-item-badge">${onCount}</span>`
+              : `<span class="nav-item-count">${roomDevs.length}</span>`
+            }
+          </button>
+        `;
+      }
+      sidebarNav.innerHTML = navHtml;
+
+      // Mobile Horizontal Room Bar
+      const mobileBar = document.getElementById("mobileRoomBar");
+      let mobileHtml = `
+        <button class="room-pill ${selectedRoom === "all" ? "active" : ""}" onclick="selectRoom('all')">
+          <span>全部</span>
+        </button>
+      `;
+      for (const room of rooms) {
+        const roomDevs = appState.devices.filter(d => (d.room || "其他") === room);
+        const onCount = roomDevs.filter(isDeviceActive).length;
+        mobileHtml += `
+          <button class="room-pill ${selectedRoom === room ? "active" : ""}" onclick="selectRoom('${escapeHtml(room)}')">
+            <span>${escapeHtml(room)}</span>
+            ${onCount > 0 ? `<span class="room-pill-dot"></span>` : ""}
+          </button>
+        `;
+      }
+      mobileBar.innerHTML = mobileHtml;
+    }
+
+    function renderSummary() {
+      const bar = document.getElementById("summaryBar");
+      const scopeDevs = selectedRoom === "all"
+        ? appState.devices
+        : appState.devices.filter(d => (d.room || "其他") === selectedRoom);
+
+      const lights = scopeDevs.filter(d => getDeviceType(d) === "light");
+      const lightsOn = lights.filter(getDeviceOn).length;
+
+      const climates = scopeDevs.filter(d => {
+        const t = getDeviceType(d);
+        return t === "ac" || t === "floor_heat";
+      });
+      const climatesOn = climates.filter(getDeviceOn).length;
+
+      const curtains = scopeDevs.filter(d => getDeviceType(d) === "curtain");
+      const curtainsOpen = curtains.filter(isCurtainOpen).length;
+
+      const airs = scopeDevs.filter(d => getDeviceType(d) === "fresh_air");
+      const airsOn = airs.filter(getDeviceOn).length;
+
+      const chips = [];
+
+      if (lights.length) {
+        chips.push({
+          key: "light",
+          catClass: "cat-light",
+          active: lightsOn > 0,
+          title: "灯光",
+          sub: lightsOn > 0 ? `${lightsOn} 盏开启` : "全部关闭",
+          icon: getDeviceIconSvg("light", lightsOn > 0),
+        });
+      }
+
+      if (climates.length) {
+        const temps = climates
+          .map(d => d.room_temp_ga ? getGaVal(d.room_temp_ga, d.room_temp_ga, null) : null)
+          .filter(v => v !== null && v !== undefined);
+        const avgTemp = temps.length ? (temps.reduce((a, b) => a + Number(b), 0) / temps.length).toFixed(1) : null;
+        let sub = climatesOn > 0 ? `${climatesOn} 台运行` : "全部关闭";
+        if (avgTemp !== null) sub = climatesOn > 0 ? `${climatesOn} 台运行 · ${avgTemp}°` : `室温 ${avgTemp}°`;
+        chips.push({
+          key: "climate",
+          catClass: "cat-climate",
+          active: climatesOn > 0,
+          title: "气候",
+          sub,
+          icon: getDeviceIconSvg("ac", climatesOn > 0),
+        });
+      }
+
+      if (curtains.length) {
+        chips.push({
+          key: "curtain",
+          catClass: "cat-curtain",
+          active: curtainsOpen > 0,
+          title: "窗帘",
+          sub: curtainsOpen > 0 ? `${curtainsOpen} 组打开` : `${curtains.length} 组设备`,
+          icon: getDeviceIconSvg("curtain", curtainsOpen > 0),
+        });
+      }
+
+      if (airs.length) {
+        chips.push({
+          key: "air",
+          catClass: "cat-air",
+          active: airsOn > 0,
+          title: "新风",
+          sub: airsOn > 0 ? "运行中" : "关闭",
+          icon: getDeviceIconSvg("fresh_air", airsOn > 0),
+        });
+      }
+
+      if (!chips.length) {
+        bar.style.display = "none";
+        return;
+      }
+
+      bar.style.display = "flex";
+      bar.innerHTML = chips.map(c => `
+        <button class="summary-chip ${c.active ? "has-active" : ""} ${selectedCategory === c.key ? "active-filter" : ""}" onclick="toggleCategoryFilter('${c.key}')">
+          <span class="summary-icon ${c.catClass}">${c.icon}</span>
+          <span class="summary-text">
+            <span class="summary-title">${c.title}</span>
+            <span class="summary-sub">${c.sub}</span>
+          </span>
+        </button>
+      `).join("");
+    }
+
+    function renderRooms() {
+      const container = document.getElementById("roomsContainer");
+      const allRooms = getOrderedRooms();
+      const roomsToShow = selectedRoom === "all" ? allRooms : [selectedRoom];
+
+      let html = "";
+      let totalRendered = 0;
+
+      for (const room of roomsToShow) {
+        let devs = appState.devices.filter(d => (d.room || "其他") === room);
+        if (selectedCategory) {
+          devs = devs.filter(d => getDeviceCategory(d) === selectedCategory);
+        }
+        if (!devs.length) continue;
+        totalRendered += devs.length;
+
+        // Sort devices inside a room: lights first, then AC, floor_heat, curtain, fresh_air, outlet
+        const typeOrder = { light: 1, ac: 2, floor_heat: 3, curtain: 4, fresh_air: 5, outlet: 6 };
+        devs.sort((a, b) => (typeOrder[getDeviceType(a)] || 9) - (typeOrder[getDeviceType(b)] || 9));
+
+        const roomTemp = getRoomTemp(appState.devices.filter(d => (d.room || "其他") === room));
+        const roomLightsOn = devs.filter(d => getDeviceType(d) === "light" && getDeviceOn(d)).length;
+
+        const showHeader = selectedRoom === "all" || roomTemp !== null || roomLightsOn > 0;
+        html += `
+          <section class="room-section" data-room="${escapeHtml(room)}">
+            ${showHeader ? `
+              <div class="room-header">
+                ${selectedRoom === "all" ? `
+                  <button class="room-title-btn" onclick="selectRoom('${escapeHtml(room)}')">
+                    <span>${escapeHtml(room)}</span>
+                    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                ` : `
+                  <div class="room-title-btn" style="cursor:default;font-size:15px;color:var(--text-secondary);">
+                    <span>设备</span>
+                  </div>
+                `}
+                <div class="room-meta">
+                  ${roomTemp !== null ? `<span class="room-temp-pill">${roomTemp}°C</span>` : ""}
+                  ${roomLightsOn > 0 ? `<button class="room-quick-off" onclick="roomLightsOff('${escapeHtml(room)}')">关灯 (${roomLightsOn})</button>` : ""}
+                </div>
+              </div>
+            ` : ""}
+            <div class="tile-grid">
+              ${devs.map(d => renderTile(d, room)).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      if (!totalRendered) {
+        container.innerHTML = `<div class="empty-state">当前视图下暂无设备</div>`;
+      } else {
+        container.innerHTML = html;
+      }
+    }
+
+    function renderTile(dev, roomName) {
+      const type = getDeviceType(dev);
+      const isOn = isDeviceActive(dev);
+      const displayName = getDisplayName(dev, roomName);
+      const statusText = getDeviceStatusText(dev);
+      const isComplex = (type === "ac" || type === "floor_heat" || type === "curtain");
+
+      let extraClass = "";
+      if (type === "ac" && isOn) {
+        const modeVal = getGaVal(dev.mode_status_ga, dev.mode_ga, null);
+        if (modeVal === 1) extraClass = "mode-heat";
+      }
+
+      const iconClick = isComplex && type !== "curtain"
+        ? `onclick="event.stopPropagation(); toggleDevice('${dev.id}')"`
+        : "";
+
+      const cardClick = isComplex
+        ? `onclick="openControlSheet('${dev.id}')"`
+        : `onclick="onSimpleTileClick(event, '${dev.id}')"`;
+
+      return `
+        <div class="tile type-${type} ${isOn ? "is-on" : ""} ${extraClass}"
+             data-id="${dev.id}"
+             data-on="${isOn ? "1" : "0"}"
+             ${cardClick}
+             onpointerdown="startLongPress('${dev.id}')"
+             onpointerup="cancelLongPress()"
+             onpointerleave="cancelLongPress()"
+             onpointercancel="cancelLongPress()">
+          <div class="tile-icon ${isComplex && type !== "curtain" ? "tappable" : ""}" ${iconClick} title="${isComplex && type !== "curtain" ? "点击开关" : ""}">
+            ${getDeviceIconSvg(type, isOn)}
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">${escapeHtml(displayName)}</div>
+            <div class="tile-status">${escapeHtml(statusText)}</div>
+          </div>
+          <button class="tile-more" onclick="event.stopPropagation(); openEditModal('${dev.id}')" title="设备设置" aria-label="设备设置">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==================== Long-Press Support (Mobile Settings) ==================== */
+    let longPressTimer = null;
+    let didLongPress = false;
+
+    function startLongPress(id) {
+      didLongPress = false;
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        didLongPress = true;
+        if (navigator.vibrate) navigator.vibrate(15);
+        openEditModal(id);
+      }, 480);
+    }
+
+    function cancelLongPress() {
+      clearTimeout(longPressTimer);
+    }
+
+    function onSimpleTileClick(e, id) {
+      if (didLongPress) {
+        didLongPress = false;
+        return;
+      }
+      toggleDevice(id);
+    }
+
+    /* ==================== Navigation & Filters ==================== */
+    function selectRoom(room) {
+      selectedRoom = room;
+      selectedCategory = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleCategoryFilter(cat) {
+      selectedCategory = (selectedCategory === cat) ? null : cat;
+      renderAll(true);
+    }
+
+    /* ==================== Control Sheet (AC / Floor Heat / Curtain) ==================== */
+    function openControlSheet(id) {
+      if (didLongPress) {
+        didLongPress = false;
+        return;
+      }
+      activeControlDeviceId = id;
+      renderControlSheet(id);
+      document.getElementById("controlBackdrop").classList.add("open");
+    }
+
+    function closeControlSheet() {
+      activeControlDeviceId = null;
+      document.getElementById("controlBackdrop").classList.remove("open");
+    }
+
+    function renderControlSheet(id) {
+      const dev = appState.devices.find(d => d.id === id);
+      if (!dev) {
+        closeControlSheet();
+        return;
+      }
+      const type = getDeviceType(dev);
+      const isOn = getDeviceOn(dev);
+      const sheet = document.getElementById("controlSheet");
+
+      const headerHtml = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <div class="tile-icon" style="background:${getSheetIconBg(type, isOn)};color:#fff;">
+              ${getDeviceIconSvg(type, isOn)}
+            </div>
+            <div>
+              <div class="sheet-title">${escapeHtml(dev.name)}</div>
+              <div class="sheet-subtitle">${escapeHtml(dev.room || "未分组")} · ${escapeHtml(getDeviceStatusText(dev))}</div>
+            </div>
+          </div>
+          <div class="sheet-header-actions">
+            <button class="sheet-icon-btn" onclick="closeControlSheet(); openEditModal('${dev.id}');" title="设备设置" aria-label="设备设置">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="sheet-icon-btn" onclick="closeControlSheet()" aria-label="关闭">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (type === "ac") {
+        const temp = Number(getGaVal(dev.temp_status_ga, dev.temp_ga, 24));
+        const mode = getGaVal(dev.mode_status_ga, dev.mode_ga, null);
+        const fan = getGaVal(dev.fan_status_ga, dev.fan_ga, null);
+        const accentColor = mode === 1 ? "var(--c-ac-heat)" : "var(--c-ac)";
+
+        sheet.innerHTML = headerHtml + `
+          <div class="ctrl-block">
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">电源</div>
+                <div class="ctrl-hint">${isOn ? "空调已开启" : "空调已关闭"}</div>
+              </div>
+              <div class="ios-switch ${isOn ? "on accent-ac" : ""}" onclick="toggleDevice('${dev.id}')"></div>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="temp-stage">
+              <div class="temp-stepper">
+                <button class="temp-step-btn" onclick="setAcTemp('${dev.id}', ${temp - 1})">−</button>
+                <div class="temp-readout" style="color:${isOn ? accentColor : "var(--text-secondary)"};">${temp}<sup>°C</sup></div>
+                <button class="temp-step-btn" onclick="setAcTemp('${dev.id}', ${temp + 1})">+</button>
+              </div>
+              <div class="temp-slider-wrap">
+                <input class="ios-range" type="range" min="16" max="30" step="1" value="${temp}"
+                       onchange="setAcTemp('${dev.id}', Number(this.value))" />
+                <div class="temp-scale"><span>16°</span><span>23°</span><span>30°</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="seg-label">运行模式</div>
+            <div class="seg-group" style="margin-bottom:14px;">
+              ${AC_MODES.map(m => `
+                <button class="seg-btn ${mode === m.v ? "active" : ""}"
+                        onclick="setAcByte('${dev.mode_ga}', ${m.v}, '${escapeHtml(dev.name)} · ${m.label}')">${m.label}</button>
+              `).join("")}
+            </div>
+            <div class="seg-label">风速</div>
+            <div class="seg-group">
+              ${AC_FANS.map(f => `
+                <button class="seg-btn ${fan === f.v ? "active" : ""}"
+                        onclick="setAcByte('${dev.fan_ga}', ${f.v}, '${escapeHtml(dev.name)} · ${f.label}')">${f.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (type === "floor_heat") {
+        const temp = Number(getGaVal(dev.temp_status_ga, dev.temp_ga, 22));
+        const roomTemp = dev.room_temp_ga ? getGaVal(dev.room_temp_ga, dev.room_temp_ga, null) : null;
+
+        sheet.innerHTML = headerHtml + `
+          <div class="ctrl-block">
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">地暖开关</div>
+                <div class="ctrl-hint">${isOn ? "正在制热" : "已关闭"}</div>
+              </div>
+              <div class="ios-switch ${isOn ? "on accent-heat" : ""}" onclick="toggleDevice('${dev.id}')"></div>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="temp-stage">
+              ${roomTemp !== null ? `<div class="temp-room-badge">当前室温 ${roomTemp}°C</div>` : ""}
+              <div class="temp-stepper">
+                <button class="temp-step-btn" onclick="setAcTemp('${dev.id}', ${temp - 1})">−</button>
+                <div class="temp-readout" style="color:${isOn ? "var(--c-heat)" : "var(--text-secondary)"};">${temp}<sup>°C</sup></div>
+                <button class="temp-step-btn" onclick="setAcTemp('${dev.id}', ${temp + 1})">+</button>
+              </div>
+              <div class="temp-slider-wrap">
+                <input class="ios-range" type="range" min="16" max="30" step="1" value="${temp}"
+                       onchange="setAcTemp('${dev.id}', Number(this.value))" />
+                <div class="temp-scale"><span>16°</span><span>23°</span><span>30°</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (type === "curtain") {
+        const buildCurtainBlock = (label, ctrlGa) => {
+          const pct = getCurtainPct(ctrlGa);
+          return `
+            <div class="ctrl-block">
+              <div class="ctrl-row" style="margin-bottom:12px;">
+                <div class="ctrl-label">${label}</div>
+                <div class="ctrl-hint" style="margin:0;">${pct !== null ? `当前位置 ${pct}%` : "点击控制开合"}</div>
+              </div>
+              <div class="seg-group cols-2" style="background:transparent;padding:0;gap:10px;">
+                <button class="seg-btn curtain-action" onclick="sendCurtain('${ctrlGa}', 0, '${escapeHtml(dev.name)}·${label} 已打开')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  <span>打开</span>
+                </button>
+                <button class="seg-btn curtain-action" onclick="sendCurtain('${ctrlGa}', 1, '${escapeHtml(dev.name)}·${label} 已关闭')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span>关闭</span>
+                </button>
+              </div>
+            </div>
+          `;
+        };
+
+        sheet.innerHTML = headerHtml
+          + buildCurtainBlock("布帘", dev.ctrl_ga)
+          + (dev.sheer_ctrl_ga ? buildCurtainBlock("窗纱", dev.sheer_ctrl_ga) : "");
+      }
+    }
+
+    function getSheetIconBg(type, isOn) {
+      if (!isOn && type !== "curtain") return "rgba(255,255,255,0.14)";
+      if (type === "ac") return "var(--c-ac)";
+      if (type === "floor_heat") return "var(--c-heat)";
+      if (type === "curtain") return "var(--c-curtain)";
+      if (type === "fresh_air") return "var(--c-air)";
+      if (type === "outlet") return "var(--c-outlet)";
+      return "var(--c-light)";
+    }
+
+    /* ==================== Device Actions ==================== */
+    async function toggleDevice(id) {
+      const dev = appState.devices.find(d => d.id === id);
+      if (!dev) return;
+      const nextVal = getDeviceOn(dev) ? 0 : 1;
+      try {
+        const res = await fetch("/api/switch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ctrl_ga: dev.ctrl_ga, value: nextVal }),
+        });
+        if (!res.ok) showToast("网关未连接，发送失败");
+      } catch (e) {
+        showToast("网络异常");
+      }
+    }
+
+    async function setAcTemp(id, nextTemp) {
+      const dev = appState.devices.find(d => d.id === id);
+      if (!dev || !dev.temp_ga) return;
+      const t = Math.max(16, Math.min(30, nextTemp));
+      const res = await fetch("/api/write_temp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ga: dev.temp_ga, value: t }),
+      });
+      if (res.ok) showToast(`${dev.name} 设定 ${t}°C`);
+      else showToast("网关未连接");
+    }
+
+    async function setAcByte(ga, val, label) {
+      if (!ga) return;
+      const res = await fetch("/api/write_byte", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ga, value: val }),
+      });
+      if (res.ok) showToast(label);
+      else showToast("网关未连接");
+    }
+
+    async function sendCurtain(ga, val, label) {
+      const res = await fetch("/api/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ctrl_ga: ga, value: val }),
+      });
+      if (res.ok) showToast(label);
+      else showToast("网关未连接");
+    }
+
+    async function refreshStates() {
+      await fetch("/api/refresh", { method: "POST" });
+      showToast("正在同步设备状态...");
+    }
+
+    async function roomLightsOff(room) {
+      const lights = appState.devices.filter(d => (d.room || "其他") === room && getDeviceType(d) === "light" && getDeviceOn(d));
+      for (const dev of lights) {
+        await fetch("/api/switch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ctrl_ga: dev.ctrl_ga, value: 0 }),
+        });
+      }
+      showToast(`已关闭${room}全部灯光`);
+    }
+
+    async function allLightsOff() {
+      if (!confirm("确定关闭全屋所有灯光吗？（强电、空调、地暖、新风与窗帘不受影响）")) return;
+      for (const dev of appState.devices) {
+        if (getDeviceType(dev) !== "light") continue;
+        await fetch("/api/switch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ctrl_ga: dev.ctrl_ga, value: 0 }),
+        });
+      }
+      showToast("已关闭全部灯光");
+    }
+
+    /* ==================== Edit / Add Modal ==================== */
+    function updateRoomSuggestions() {
+      const dl = document.getElementById("roomSuggestions");
+      const rooms = [...new Set([...ROOM_ORDER, ...getOrderedRooms()])];
+      dl.innerHTML = rooms.map(r => `<option value="${escapeHtml(r)}"></option>`).join("");
+    }
+
+    function openAddModal(prefillGa = "") {
+      document.getElementById("modalTitle").textContent = "添加设备";
+      document.getElementById("modalSubtitle").textContent = "配置新的智能家居设备";
+      document.getElementById("editId").value = "";
+      document.getElementById("editName").value = "";
+      document.getElementById("editRoom").value = selectedRoom !== "all" ? selectedRoom : "";
+      document.getElementById("editCtrl").value = prefillGa;
+      let suggestStatus = "";
+      if (prefillGa.startsWith("0/0/")) suggestStatus = "0/1/" + prefillGa.slice(4);
+      document.getElementById("editStatus").value = suggestStatus;
+      document.getElementById("locateBtnWrap").style.display = "none";
+      document.getElementById("deleteBtn").style.display = "none";
+      document.getElementById("advancedGaBox").open = true;
+      document.getElementById("editBackdrop").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const dev = appState.devices.find(d => d.id === id);
+      if (!dev) return;
+      const type = getDeviceType(dev);
+      document.getElementById("modalTitle").textContent = dev.name;
+      document.getElementById("modalSubtitle").textContent = "设备设置";
+      document.getElementById("editId").value = dev.id;
+      document.getElementById("editName").value = dev.name;
+      document.getElementById("editRoom").value = dev.room || "";
+      document.getElementById("editCtrl").value = dev.ctrl_ga || "";
+      document.getElementById("editStatus").value = dev.status_ga || "";
+      document.getElementById("locateBtnWrap").style.display = type === "light" ? "block" : "none";
+      document.getElementById("deleteBtn").style.display = "inline-flex";
+      document.getElementById("advancedGaBox").open = false;
+      document.getElementById("editBackdrop").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editBackdrop").classList.remove("open");
+    }
+
+    async function pulseEditingDevice() {
+      const id = document.getElementById("editId").value;
+      const dev = appState.devices.find(d => d.id === id);
+      if (!dev) return;
+      const res = await fetch("/api/pulse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ctrl_ga: dev.ctrl_ga, duration: 3 }),
+      });
+      if (res.ok) showToast(`「${dev.name}」已闪烁 3 秒`);
+      else showToast("网关未连接");
+    }
+
+    async function saveModal() {
+      const id = document.getElementById("editId").value;
+      const payload = {
+        name: document.getElementById("editName").value.trim() || "未命名设备",
+        room: document.getElementById("editRoom").value.trim() || "其他",
+        ctrl_ga: document.getElementById("editCtrl").value.trim(),
+        status_ga: document.getElementById("editStatus").value.trim(),
+        identified: true,
+      };
+      if (!payload.ctrl_ga) {
+        alert("请展开「高级设置」填写控制地址");
+        document.getElementById("advancedGaBox").open = true;
+        return;
+      }
+      if (id) {
+        await fetch(`/api/devices/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        showToast("已保存设置");
+      } else {
+        await fetch("/api/devices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        showToast("已添加设备");
+      }
+      closeEditModal();
+    }
+
+    async function deleteCurrentDevice() {
+      const id = document.getElementById("editId").value;
+      if (!id || !confirm("确定要删除该设备吗？")) return;
+      await fetch(`/api/devices/${id}`, { method: "DELETE" });
+      showToast("设备已删除");
+      closeEditModal();
+    }
+
+    /* ==================== Debug Modal & Bus Monitor ==================== */
+    function openDebugModal() {
+      renderEvents();
+      renderSensors();
+      document.getElementById("debugBackdrop").classList.add("open");
+    }
+
+    function closeDebugModal() {
+      document.getElementById("debugBackdrop").classList.remove("open");
+    }
+
+    function getIdentifiedGas() {
+      const set = new Set();
+      for (const d of appState.devices || []) {
+        if (!d.identified) continue;
+        const fields = [
+          "ctrl_ga", "status_ga", "mode_ga", "mode_status_ga",
+          "fan_ga", "fan_status_ga", "temp_ga", "temp_status_ga",
+          "room_temp_ga", "sheer_ctrl_ga", "sheer_status_ga", "pos_ga", "pos_status_ga"
+        ];
+        for (const f of fields) {
+          if (d[f]) set.add(d[f]);
+        }
+        if (d.type === "floor_heat" && d.ctrl_ga) {
+          const p = d.ctrl_ga.split("/");
+          if (p.length === 3) set.add(`${p[0]}/${p[1]}/${Number(p[2]) + 1}`);
+        }
+        if (d.type === "curtain") {
+          for (const cg of [d.ctrl_ga, d.sheer_ctrl_ga]) {
+            if (!cg) continue;
+            const p = cg.split("/");
+            if (p.length === 3) {
+              set.add(`${p[0]}/${p[1]}/${Number(p[2]) + 1}`);
+              set.add(`0/6/${Number(p[2]) + 1}`);
+            }
+          }
+        }
+      }
+      return set;
+    }
+
+    function getVisibleEvents() {
+      const onlyUnknown = document.getElementById("onlyUnknownLogs")?.checked ?? true;
+      if (!onlyUnknown) return appState.recent_events;
+      const known = getIdentifiedGas();
+      return appState.recent_events.filter(ev => !known.has(ev.ga));
+    }
+
+    function renderEvents() {
+      const el = document.getElementById("eventList");
+      if (!el) return;
+      const list = getVisibleEvents();
+      if (!list.length) {
+        el.innerHTML = `<div style="color:var(--text-secondary);padding:18px 0;text-align:center;">暂无记录</div>`;
+        return;
+      }
+      el.innerHTML = list.map(ev => {
+        const matched = appState.devices.find(d => d.ctrl_ga === ev.ga || d.status_ga === ev.ga);
+        const tag = matched
+          ? `<span class="mini-pill" style="opacity:0.75;">${escapeHtml(matched.name)}</span>`
+          : `<button class="mini-pill" onclick="quickAddFromEvent('${ev.ga}')">＋ 添加</button>`;
+        const valHtml = ev.dpt === "1-bit"
+          ? `<span class="${ev.value ? "event-v1" : "event-v0"}">${ev.value ? "1" : "0"}</span>`
+          : `<span class="event-v1">${escapeHtml(ev.value)}</span>`;
+        return `
+          <div class="event-row">
+            <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <span style="color:var(--text-tertiary)">[${ev.ts}]</span>
+              <span class="event-ga">${ev.ga}</span>
+              = ${valHtml}
+            </div>
+            <div>${tag}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSensors() {
+      const entries = Object.values(appState.sensors || {});
+      const panel = document.getElementById("sensorPanel");
+      if (!panel) return;
+      if (!entries.length) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+      document.getElementById("sensorChips").innerHTML = entries
+        .sort((a, b) => a.ga.localeCompare(b.ga))
+        .map(s => `<div class="sensor-chip">${s.ga}<strong>${s.value}</strong></div>`)
+        .join("");
+    }
+
+    function quickAddFromEvent(ga) {
+      closeDebugModal();
+      let ctrl = ga;
+      if (ga.startsWith("0/1/")) ctrl = "0/0/" + ga.slice(4);
+      openAddModal(ctrl);
+    }
+
+    function clearEvents() {
+      appState.recent_events = [];
+      renderEvents();
+    }
+
+    async function copyEvents() {
+      const list = getVisibleEvents();
+      if (!list.length) {
+        showToast("暂无可复制日志");
+        return;
+      }
+      const lines = [...list].reverse().map(ev =>
+        `[${ev.ts}] ${ev.src} -> ${ev.ga} = ${ev.value} (${ev.dpt || "1-bit"}, ${ev.kind})`
+      ).join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        showToast(`已复制 ${list.length} 条日志`);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = lines;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(`已复制 ${list.length} 条日志`);
+      }
+    }
+
+    /* ==================== UI Chrome (Menu, Scroll, Keyboard) ==================== */
+    function toggleMoreMenu(e) {
+      e.stopPropagation();
+      document.getElementById("moreMenu").classList.toggle("open");
+    }
+
+    function closeMoreMenu() {
+      document.getElementById("moreMenu").classList.remove("open");
+    }
+
+    function onBackdropClick(e, closeFn) {
+      if (e.target === e.currentTarget) closeFn();
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".dropdown-wrap")) closeMoreMenu();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMoreMenu();
+        closeControlSheet();
+        closeEditModal();
+        closeDebugModal();
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      const topbar = document.getElementById("topbar");
+      if (window.scrollY > 10) topbar.classList.add("scrolled");
+      else topbar.classList.remove("scrolled");
+    }, { passive: true });
+
+    /* ==================== Init & SSE ==================== */
+    async function init() {
+      try {
+        const res = await fetch("/api/state");
+        appState = await res.json();
+        renderAll();
+      } catch (e) {
+        showToast("无法连接到本地服务");
+      }
+
+      const es = new EventSource("/api/events");
+      es.addEventListener("connection", e => {
+        const d = JSON.parse(e.data);
+        appState.connected = d.connected;
+        renderConnection();
+      });
+      es.addEventListener("state", e => {
+        const d = JSON.parse(e.data);
+        if (appState.states[d.ga] === d.value) return;
+        appState.states[d.ga] = d.value;
+        if (isDeviceRelevantGa(d.ga)) renderAll(false);
+      });
+      es.addEventListener("value", e => {
+        const d = JSON.parse(e.data);
+        appState.values = appState.values || {};
+        if (appState.values[d.ga] === d.value) return;
+        appState.values[d.ga] = d.value;
+        if (isDeviceRelevantGa(d.ga)) renderAll(false);
+      });
+      es.addEventListener("devices", e => {
+        const d = JSON.parse(e.data);
+        appState.devices = d.devices;
+        renderAll(true);
+        renderEvents();
+      });
+      es.addEventListener("event", e => {
+        const ev = JSON.parse(e.data);
+        appState.recent_events.unshift(ev);
+        if (appState.recent_events.length > 120) appState.recent_events.pop();
+        if (document.getElementById("debugBackdrop").classList.contains("open")) {
+          renderEvents();
+        }
+      });
+      es.addEventListener("sensor", e => {
+        const s = JSON.parse(e.data);
+        appState.sensors[s.ga] = s;
+        if (document.getElementById("debugBackdrop").classList.contains("open")) {
+          renderSensors();
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
