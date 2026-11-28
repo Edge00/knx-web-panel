@@ -338,13 +338,6 @@ class KNXManager:
                 break
             time.sleep(0.06)
 
-    def pulse(self, ctrl_ga: str, duration: float = 3.0):
-        def _worker():
-            self.write_bool(ctrl_ga, 1)
-            time.sleep(max(0.5, min(duration, 15.0)))
-            self.write_bool(ctrl_ga, 0)
-        threading.Thread(target=_worker, daemon=True).start()
-
     def get_snapshot(self):
         with self.lock:
             return {
@@ -517,19 +510,6 @@ def make_handler(knx: KNXManager):
                     return
                 ok = knx.write_dpt9(ga, value)
                 self._send_json({"ok": ok}, 200 if ok else 503)
-                return
-
-            if path == "/api/pulse":
-                ctrl_ga = body.get("ctrl_ga")
-                duration = float(body.get("duration", 3.0))
-                if not ctrl_ga:
-                    self._send_json({"error": "ctrl_ga required"}, 400)
-                    return
-                if not knx.connected:
-                    self._send_json({"error": "Gateway not connected"}, 503)
-                    return
-                knx.pulse(ctrl_ga, duration)
-                self._send_json({"ok": True})
                 return
 
             if path == "/api/refresh":

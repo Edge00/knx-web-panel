@@ -1522,13 +1522,6 @@
         <datalist id="roomSuggestions"></datalist>
       </div>
 
-      <div id="locateBtnWrap" style="margin-bottom:14px;display:none;">
-        <button class="btn-ios" style="width:100%;" onclick="pulseEditingDevice()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2v2M4.93 4.93l1.41 1.41M20 12h2M2 12h2M17.66 6.34l1.41-1.41"/><path d="M9 14.5C7.5 13.5 6.5 11.9 6.5 10a5.5 5.5 0 1 1 11 0c0 1.9-1 3.5-2.5 4.5-.5.4-.8 1-.9 1.5H9.9c-.1-.5-.4-1.1-.9-1.5z"/></svg>
-          <span>闪烁 3 秒定位灯具</span>
-        </button>
-      </div>
-
       <details class="advanced-box" id="advancedGaBox">
         <summary>
           <span>高级设置（KNX 组地址）</span>
@@ -2470,7 +2463,6 @@
       let suggestStatus = "";
       if (prefillGa.startsWith("0/0/")) suggestStatus = "0/1/" + prefillGa.slice(4);
       document.getElementById("editStatus").value = suggestStatus;
-      document.getElementById("locateBtnWrap").style.display = "none";
       document.getElementById("deleteBtn").style.display = "none";
       document.getElementById("advancedGaBox").open = true;
       document.getElementById("editBackdrop").classList.add("open");
@@ -2479,7 +2471,6 @@
     function openEditModal(id) {
       const dev = appState.devices.find(d => d.id === id);
       if (!dev) return;
-      const type = getDeviceType(dev);
       document.getElementById("modalTitle").textContent = dev.name;
       document.getElementById("modalSubtitle").textContent = "设备设置";
       document.getElementById("editId").value = dev.id;
@@ -2487,7 +2478,6 @@
       document.getElementById("editRoom").value = dev.room || "";
       document.getElementById("editCtrl").value = dev.ctrl_ga || "";
       document.getElementById("editStatus").value = dev.status_ga || "";
-      document.getElementById("locateBtnWrap").style.display = type === "light" ? "block" : "none";
       document.getElementById("deleteBtn").style.display = "inline-flex";
       document.getElementById("advancedGaBox").open = false;
       document.getElementById("editBackdrop").classList.add("open");
@@ -2495,19 +2485,6 @@
 
     function closeEditModal() {
       document.getElementById("editBackdrop").classList.remove("open");
-    }
-
-    async function pulseEditingDevice() {
-      const id = document.getElementById("editId").value;
-      const dev = appState.devices.find(d => d.id === id);
-      if (!dev) return;
-      const res = await fetch("/api/pulse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ctrl_ga: dev.ctrl_ga, duration: 3 }),
-      });
-      if (res.ok) showToast(`「${dev.name}」已闪烁 3 秒`);
-      else showToast("网关未连接");
     }
 
     async function saveModal() {
