@@ -6,6 +6,23 @@
 
 ---
 
+## 效果展示
+
+<table>
+  <tr>
+    <th align="center">PC 端（桌面侧边栏 + 房间网格）</th>
+    <th align="center">移动端（iOS 双列磁贴 + 房间快捷切换）</th>
+  </tr>
+  <tr>
+    <td align="center" valign="middle">
+      <img src="docs/preview-desktop.jpg" alt="PC 端效果展示" width="560" />
+    </td>
+    <td align="center" valign="middle">
+      <img src="docs/preview-mobile.jpg" alt="移动端效果展示" width="240" />
+    </td>
+  </tr>
+</table>
+
 ## 核心特性
 
 - **iOS「家庭」风格界面**：深色氛围渐变背景 + 毛玻璃磁贴，设备开启时高亮反馈并匹配品类色彩（灯光 / 空调 / 地暖 / 新风 / 窗帘 / 强电）。
@@ -58,6 +75,7 @@ knx-web-panel/
 ├── devices.json      # 网关地址与智能设备配置文件
 ├── static/
 │   └── index.html    # 单文件前端（iOS「家庭」风格 UI + 交互逻辑，零外部依赖）
+├── docs/             # README 效果展示截图
 └── README.md
 ```
 
